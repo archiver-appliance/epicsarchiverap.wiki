@@ -19,22 +19,9 @@ Custom configuration in:
 
 Archive data stored via `/arch/{sts,mts,lts}` which may be symlinks.
 
+Tested with Java 8.
+
 # Installation process
-
-## Prepare storage
-
-A __very__ basic configuration which stores to local disk.
-Sufficient for testing and small scale use.
-For production use it is __highly recommended__ that `/arch/mts`
-and `/arch/lts` be symlinks to separate dedicated storage.
-
-```sh
-install -d -o tomcat -g tomcat /arch
-ln -s /dev/shm /arch/sts
-install -d -o tomcat -g tomcat /arch/sts/ArchiverStore
-install -d -o tomcat -g tomcat /arch/mts/ArchiverStore
-install -d -o tomcat -g tomcat /arch/lts/ArchiverStore
-```
 
 ## Install Dependencies
 
@@ -56,11 +43,27 @@ GRANT ALL ON archappl.* TO 'archappl' identified by 'archappl';
 EOF
 ```
 
+## Prepare storage
+
+A __very__ basic configuration which stores to local disk.
+Sufficient for testing and small scale use.
+For production use it is __highly recommended__ that `/arch/mts`
+and `/arch/lts` be symlinks to separate dedicated storage.
+
+```sh
+install -d -o tomcat -g tomcat /arch
+ln -s /dev/shm /arch/sts
+install -d -o tomcat -g tomcat /arch/sts/ArchiverStore
+install -d -o tomcat -g tomcat /arch/mts/ArchiverStore
+install -d -o tomcat -g tomcat /arch/lts/ArchiverStore
+```
+
 ## Download AA
 
 Download and unpack [Archive Appliance release tar](https://github.com/slacmshankar/epicsarchiverap/releases).
 
-Further instructions assume the contents of this tar are present in the current working directory.
+Further instructions assume the contents of this tar, including `mgmt.war`,
+are present in the current working directory.
 
 ## Initialize the database schema.
 
