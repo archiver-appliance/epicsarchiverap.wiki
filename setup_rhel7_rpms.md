@@ -1,5 +1,11 @@
 # Setup Archiver Appliance on a RHEL7 or CentOS7 Host
 
+Based on https://slacmshankar.github.io/epicsarchiver_docs/installguide.html
+
+This page describes configuring a single host archiver suitable
+for evaluation, and for small to medium sized installations.
+Cluster setup is not described.
+
 ## Admin notes after install
 start/stop with systemd 'archappl.service'.
 
@@ -7,13 +13,28 @@ Uses RPMs for tomcat (must remain 7) and mysql connector
 
 Custom configuration in:
 
-- /etc/archappl
-- /etc/tomcat/tomcat.conf
-- /var/lib/tomcats/{mgmt,etl,engine,retrieval}
+- `/etc/archappl`
+- `/etc/tomcat/tomcat.conf`
+- `/var/lib/tomcats/{mgmt,etl,engine,retrieval}`
 
-Archive data stored via '/arch/{sts,mts,lts}' which may be symlinks.
+Archive data stored via `/arch/{sts,mts,lts}` which may be symlinks.
 
 # Installation process
+
+## Prepare storage
+
+A __very__ basic configuration which stores to local disk.
+Sufficient for testing and small scale use.
+For production use it is __highly recommended__ that `/arch/mts`
+and `/arch/lts` be symlinks to separate dedicated storage.
+
+```sh
+install -d -o tomcat -g tomcat /arch
+ln -s /dev/shm /arch/sts
+install -d -o tomcat -g tomcat /arch/sts/ArchiverStore
+install -d -o tomcat -g tomcat /arch/mts/ArchiverStore
+install -d -o tomcat -g tomcat /arch/lts/ArchiverStore
+```
 
 ## Install Dependencies
 
@@ -82,6 +103,8 @@ cat > /etc/archappl/appliances.xml <<EOF
 EOF
 ```
 
+Note: using different port numbers here requires changes in `server.xml` files.  See below.
+
 ## RDB Client configuration
 
 The contents of `tomcat.conf` are used by systemd to populate
@@ -97,10 +120,9 @@ ARCHAPPL_SHORT_TERM_FOLDER="/arch/sts/ArchiverStore"
 ARCHAPPL_MEDIUM_TERM_FOLDER="/arch/mts/ArchiverStore"
 ARCHAPPL_LONG_TERM_FOLDER="/arch/lts/ArchiverStore"
 EOF
-fi
 ```
 
-Edit `/etc/tomcat/context.xml` and place the following just before the `</Context>`
+Edit `/etc/tomcat/context.xml` and place the following just __before__ the `</Context>`
 tag at the end of the file.
 Note that this is only a shortcut to avoid editing all /var/lib/tomcats/*/conf/context.xml
 after the later copy step.
@@ -139,6 +161,8 @@ after the later copy step.
 Run the following to create and copy the default tomcat
 configuration for each of the four archiver processes.
 
+This only makes modifications under `/var/lib/tomcats/` which should be empty by default.
+
 ```sh
 for name in engine etl mgmt retrieval
 do
@@ -163,6 +187,8 @@ done
 ```
 
 It is necessary for these four copies to use different TCP ports.
+The Server and AJP ports may be arbitrarily selected.
+The Connector port numbers must match those listed in `appliances.xml`.
 
 ```sh
 sed -i -e 's|Server port="8005"|Server port="8010"|' /var/lib/tomcats/mgmt/conf/server.xml
@@ -170,7 +196,7 @@ sed -i -e 's|Server port="8005"|Server port="8011"|' /var/lib/tomcats/engine/con
 sed -i -e 's|Server port="8005"|Server port="8012"|' /var/lib/tomcats/etl/conf/server.xml
 sed -i -e 's|Server port="8005"|Server port="8013"|' /var/lib/tomcats/retrieval/conf/server.xml
 
-# AJP connector may be optional?
+# AJP connector may also removed entirely
 sed -i -e 's|port="8009"|port="8020"|' /var/lib/tomcats/mgmt/conf/server.xml
 sed -i -e 's|port="8009"|port="8021"|' /var/lib/tomcats/engine/conf/server.xml
 sed -i -e 's|port="8009"|port="8022"|' /var/lib/tomcats/etl/conf/server.xml
@@ -180,4 +206,91 @@ sed -i -e 's|Connector port="8080"|Connector port="17665"|' /var/lib/tomcats/mgm
 sed -i -e 's|Connector port="8080"|Connector port="17666"|' /var/lib/tomcats/engine/conf/server.xml
 sed -i -e 's|Connector port="8080"|Connector port="17667"|' /var/lib/tomcats/etl/conf/server.xml
 sed -i -e 's|Connector port="8080"|Connector port="17668"|' /var/lib/tomcats/retrieval/conf/server.xml
+```
+
+## Configure systemd
+
+The `tomcat` RPM provides `/usr/lib/systemd/system/tomcat@.service` handles the mechanics of starting and stopping JVMs.
+We only need to provide archiver specific information on dependencies and order.
+
+The `archappl.service` unit will act as the entry point for starting and stopping all four processes.
+
+```sh
+cat > /etc/systemd/system/archappl.service <<EOF
+[Unit]
+Description=EPICS Archiver Appliance
+Requires=network.target
+After=network.target
+Requires=tomcat@mgmt.service tomcat@engine.service tomcat@etl.service
+Wants=tomcat@retrieval.service
+[Service]
+Type=oneshot
+ExecStart=/bin/true
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+EOF
+```
+
+For the individual processes, we inject some extra configuration.
+After a `daemon-reload`, the effects of this can be observed with `systemctl cat ...`.
+
+```sh
+install -d /etc/systemd/system/tomcat@mgmt.service.d
+cat > /etc/systemd/system/tomcat@mgmt.service.d/extra.conf <<EOF
+[Unit]
+PartOf=archappl.service
+EOF
+
+install -d /etc/systemd/system/tomcat@etl.service.d
+cat > /etc/systemd/system/tomcat@etl.service.d/extra.conf <<EOF
+[Unit]
+After=network.target tomcat@mgmt.service
+Requires=network.target tomcat@mgmt.service
+PartOf=archappl.service
+EOF
+
+install -d /etc/systemd/system/tomcat@engine.service.d
+cat > /etc/systemd/system/tomcat@engine.service.d/extra.conf <<EOF
+[Unit]
+After=network.target tomcat@mgmt.service tomcat@etl.service
+Requires=network.target tomcat@mgmt.service tomcat@etl.service
+PartOf=archappl.service
+EOF
+
+install -d /etc/systemd/system/tomcat@retrieval.service.d
+cat > /etc/systemd/system/tomcat@retrieval.service.d/extra.conf <<EOF
+[Unit]
+After=network.target tomcat@mgmt.service tomcat@engine.service tomcat@etl.service
+Requires=network.target tomcat@mgmt.service
+Wants=tomcat@engine.service tomcat@etl.service
+PartOf=archappl.service
+EOF
+
+systemctl daemon-reload
+```
+
+## Starting up...
+
+Before starting the archiver it will be necessary either to disable SELinux,
+or to change the policy for Java and/or Tomcat to allow using the the CA
+ports.  Doing so is far beyond the scope of this guide.  To disable:
+
+```sh
+setenforce 0
+```
+
+Actually start the archiver with:
+
+```sh
+systemctl start archappl.service
+```
+
+Now point a browser to http://localhost:17665/mgmt
+
+To automatically start on boot
+
+```sh
+systemctl enable archappl.service
 ```
