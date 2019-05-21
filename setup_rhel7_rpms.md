@@ -53,7 +53,6 @@ and `/arch/lts` be symlinks to separate dedicated storage.
 ```sh
 install -d -o tomcat -g tomcat /arch
 ln -s /dev/shm /arch/sts
-install -d -o tomcat -g tomcat /arch/sts/ArchiverStore
 install -d -o tomcat -g tomcat /arch/mts/ArchiverStore
 install -d -o tomcat -g tomcat /arch/lts/ArchiverStore
 ```
@@ -86,9 +85,6 @@ cp policies.py archappl.properties /etc/archappl/
 
 The `appliances.xml` is holds configuration needed
 to allow the four archiver processes to communication.
-It is also returned to clients, so it will be necessary
-to __replace__ `localhost` with the actual system host name
-before clients on other hosts can retrieve data.
 
 ```sh
 cat > /etc/archappl/appliances.xml <<EOF
@@ -107,6 +103,16 @@ EOF
 ```
 
 Note: using different port numbers here requires changes in `server.xml` files.  See below.
+
+The contents of appliances.xml are also returned to clients, so it will be necessary
+to __replace__ `localhost` with the actual system host name
+before clients on other hosts can retrieve data.
+
+eg.
+
+```sh
+sed -i -e 's|localhost|myhost.lab.gov|g' /etc/archappl/appliances.xml
+```
 
 ## RDB Client configuration
 
