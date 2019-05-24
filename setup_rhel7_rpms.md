@@ -249,6 +249,7 @@ After a `daemon-reload`, the effects of this can be observed with `systemctl cat
 install -d /etc/systemd/system/tomcat@mgmt.service.d
 cat > /etc/systemd/system/tomcat@mgmt.service.d/extra.conf <<EOF
 [Unit]
+After=mariadb.service
 Requires=mariadb.service
 PartOf=archappl.service
 EOF
