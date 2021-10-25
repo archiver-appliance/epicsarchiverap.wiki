@@ -35,6 +35,12 @@ cd /path/to/appl-run
 ```
 
 ```sh
+ln -s /dev/shm /arch/sts
+install -d /arch/mts
+install -d /arch/lts
+```
+
+```sh
 unzip -j /path/to/epicsarchiverap/out/mgmt.war WEB-INF/classes/policies.py WEB-INF/classes/archappl.properties
 ```
 
