@@ -20,8 +20,9 @@ JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 mvn -Dmaven.test.skip=true package
 ```sh
 git clone https://github.com/slacmshankar/epicsarchiverap.git ~/epicsarchiverap
 cd ~/epicsarchiverap
+mkdir out
 # with mysql
-cp /usr/share/java/mysql-connector-java.jar lib/
+cp ~/mariadb-connector-j/target/mariadb-java-client-3.0.4.jar lib/
 ```
 
 See [mysql setup](https://github.com/slacmshankar/epicsarchiverap/wiki/setup_rhel7_rpms).
@@ -30,7 +31,7 @@ See [mysql setup](https://github.com/slacmshankar/epicsarchiverap/wiki/setup_rhe
 
 ```sh
 TOMCAT_HOME=/usr/share/tomcat9 \
-JAVA_HOME=/usr/lib/jvm/default-java \
+JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 \
 ant "-Dwardest=$PWD/out"
 ```
 
