@@ -7,7 +7,7 @@ Partial notes on setup for development/testing on a Debian 11 host.
 ```sh
 apt-get install default-jdk ant tomcat9
 # with mysql
-apt-get clone mysql-connector-java mariadb mariadb-server
+apt-get install mysql-connector-java mariadb mariadb-server
 ```
 
 ```sh
