@@ -5,9 +5,16 @@ Partial notes on setup for development/testing on a Debian 11 host.
 ## Pre-req
 
 ```sh
-apt-get install default-jdk ant tomcat9
+apt-get install openjdk-17-jdk-headless ant tomcat9 maven
 # with mysql
-apt-get install mysql-connector-java mariadb mariadb-server
+apt-get install mariadb mariadb-server
+```
+
+```sh
+# cf. https://mariadb.com/kb/en/installing-mariadb-connectorj/
+git clone https://github.com/MariaDB/mariadb-connector-j.git
+cd mariadb-connector-j
+JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 mvn -Dmaven.test.skip=true package
 ```
 
 ```sh
