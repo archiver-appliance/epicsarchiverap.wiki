@@ -12,14 +12,14 @@ apt-get install mariadb mariadb-server
 
 ```sh
 # cf. https://mariadb.com/kb/en/installing-mariadb-connectorj/
-git clone https://github.com/MariaDB/mariadb-connector-j.git
-cd mariadb-connector-j
+git clone https://github.com/MariaDB/mariadb-connector-j.git ~/mariadb-connector-j
+cd ~/mariadb-connector-j
 JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 mvn -Dmaven.test.skip=true package
 ```
 
 ```sh
-git clone https://github.com/slacmshankar/epicsarchiverap.git
-cd epicsarchiverap
+git clone https://github.com/slacmshankar/epicsarchiverap.git ~/epicsarchiverap
+cd ~/epicsarchiverap
 # with mysql
 cp /usr/share/java/mysql-connector-java.jar lib/
 ```
