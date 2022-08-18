@@ -18,7 +18,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 mvn -Dmaven.test.skip=true package
 ```
 
 ```sh
-git clone https://github.com/slacmshankar/epicsarchiverap.git ~/epicsarchiverap
+git clone --recursive https://github.com/slacmshankar/epicsarchiverap.git ~/epicsarchiverap
 cd ~/epicsarchiverap
 mkdir out
 # with mysql
