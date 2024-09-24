@@ -24,7 +24,7 @@ cd ~/epicsarchiverap
 cp ~/mariadb-connector-j/target/mariadb-java-client-3.0.4.jar lib/
 ```
 
-See [mysql setup](https://github.com/slacmshankar/epicsarchiverap/wiki/setup_rhel7_rpms).
+See [mysql setup](https://github.com/archiver-appliance/epicsarchiverap/wiki/setup_rhel7_rpms).
 
 ## (Re)Build
 
