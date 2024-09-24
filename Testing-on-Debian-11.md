@@ -21,7 +21,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 mvn -Dmaven.test.skip=true package
 git clone --recursive https://github.com/slacmshankar/epicsarchiverap.git ~/epicsarchiverap
 cd ~/epicsarchiverap
 # with mysql
-cp ~/mariadb-connector-j/target/mariadb-java-client-3.0.4.jar lib/
+cp ~/mariadb-connector-j/target/mariadb-java-client-*.jar lib/
 ```
 
 See [mysql setup](https://github.com/archiver-appliance/epicsarchiverap/wiki/setup_rhel7_rpms).
