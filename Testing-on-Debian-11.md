@@ -12,7 +12,7 @@ apt-get install mariadb mariadb-server
 
 ```sh
 # cf. https://mariadb.com/kb/en/installing-mariadb-connectorj/
-git clone https://github.com/MariaDB/mariadb-connector-j.git ~/mariadb-connector-j
+git clone --branch 3.0.7 https://github.com/MariaDB/mariadb-connector-j.git ~/mariadb-connector-j
 cd ~/mariadb-connector-j
 JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 mvn -Dmaven.test.skip=true package
 ```
